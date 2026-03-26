@@ -1,0 +1,116 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;padding:12px 0}
+.section{margin-bottom:20px}
+.sec-title{font-size:12px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--color-border-tertiary)}
+.grid{display:grid;gap:8px}
+.card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:12px 14px}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.d-teal{background:#1D9E75}.d-blue{background:#378ADD}.d-amber{background:#BA7517}.d-purple{background:#7F77DD}.d-gray{background:#888780}
+.card-title{font-size:13px;font-weight:600}
+.card-sub{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.url{font-family:monospace;font-size:11px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:5px;padding:2px 7px;color:var(--color-text-info)}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.arrow{color:var(--color-text-tertiary);font-size:12px}
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px}
+.t-php{background:rgba(55,138,221,0.12);color:#378ADD}
+.t-html{background:rgba(0,158,117,0.12);color:#1D9E75}
+.t-htac{background:rgba(186,117,23,0.12);color:#BA7517}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:580px){.grid-2,.grid-3{grid-template-columns:1fr}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+<div class="section">
+  <div class="sec-title">How a request travels</div>
+  <div class="card">
+    <div class="card-sub" style="margin-bottom:10px">Browser visits any clean URL like <span class="url">/dashboard</span> or <span class="url">/purchases</span></div>
+    <div class="flow">
+      <span class="tag t-htac">.htaccess</span><span class="arrow">→</span>
+      <span class="tag t-php">index.php (router)</span><span class="arrow">→</span>
+      <span class="tag t-php">auth check</span><span class="arrow">→</span>
+      <span class="tag t-php">load layout.php</span><span class="arrow">→</span>
+      <span class="tag t-html">pages/{page}.php</span><span class="arrow">→</span>
+      <span class="tag t-php">render full HTML</span>
+    </div>
+    <div class="card-sub" style="margin-top:8px">Login check happens in <code>index.php</code> before anything renders. If no valid session → redirect to <span class="url">/login</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">New folder structure</div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-head"><div class="dot d-teal"></div><div class="card-title">Core routing files</div></div>
+      <div class="card-sub">
+        <b>.htaccess</b> — rewrite all non-file URLs to index.php<br>
+        <b>index.php</b> — router: parse URI, auth check, load correct page<br>
+        <b>config/app.php</b> — routes map + page titles<br>
+        <b>config/session.php</b> — session + JWT validation helper
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot d-blue"></div><div class="card-title">Shared layout</div></div>
+      <div class="card-sub">
+        <b>layout/head.php</b> — &lt;head&gt; with CSS links<br>
+        <b>layout/sidebar.php</b> — nav with active state per page<br>
+        <b>layout/topbar.php</b> — search, theme btn, user info<br>
+        <b>layout/footer.php</b> — closing tags + shared JS scripts
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot d-amber"></div><div class="card-title">Pages (one file each)</div></div>
+      <div class="card-sub">
+        pages/dashboard.php &nbsp;·&nbsp; pages/inventory.php<br>
+        pages/pos.php &nbsp;·&nbsp; pages/sales.php<br>
+        pages/purchases.php &nbsp;·&nbsp; pages/customers.php<br>
+        pages/expenses.php &nbsp;·&nbsp; pages/reports.php<br>
+        pages/suppliers.php &nbsp;·&nbsp; pages/settings.php<br>
+        pages/login.php
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="dot d-purple"></div><div class="card-title">Per-page JS (unchanged)</div></div>
+      <div class="card-sub">
+        Each page loads only its own JS file — no more loading all 9 scripts on every page<br><br>
+        dashboard loads js/dashboard.js only<br>
+        purchases loads js/purchases.js only<br>
+        etc.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">URL map</div>
+  <div class="grid grid-3">
+    <div class="card"><div class="card-head"><div class="dot d-teal"></div><div class="url">/</div></div><div class="card-sub">→ redirect to /dashboard</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-teal"></div><div class="url">/login</div></div><div class="card-sub">→ pages/login.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-teal"></div><div class="url">/dashboard</div></div><div class="card-sub">→ pages/dashboard.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-blue"></div><div class="url">/inventory</div></div><div class="card-sub">→ pages/inventory.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-blue"></div><div class="url">/pos</div></div><div class="card-sub">→ pages/pos.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-blue"></div><div class="url">/sales</div></div><div class="card-sub">→ pages/sales.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-amber"></div><div class="url">/purchases</div></div><div class="card-sub">→ pages/purchases.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-amber"></div><div class="url">/customers</div></div><div class="card-sub">→ pages/customers.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-amber"></div><div class="url">/expenses</div></div><div class="card-sub">→ pages/expenses.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-purple"></div><div class="url">/reports</div></div><div class="card-sub">→ pages/reports.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-purple"></div><div class="url">/suppliers</div></div><div class="card-sub">→ pages/suppliers.php</div></div>
+    <div class="card"><div class="card-head"><div class="dot d-purple"></div><div class="url">/settings</div></div><div class="card-sub">→ pages/settings.php</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">What stays the same</div>
+  <div class="card">
+    <div class="card-sub">
+      <b>All API files</b> — every <code>api/</code> file stays exactly as is. The JS still calls <code>api/products/index.php</code> etc via axios.<br><br>
+      <b>All JS files</b> — js/products.js, js/sales.js etc stay as is. Each page just loads its own one instead of all of them.<br><br>
+      <b>css/style.css</b> — same stylesheet, linked in layout/head.php.<br><br>
+      <b>config/database.php + jwt.php</b> — unchanged.<br><br>
+      <b>What changes</b> — the old single <code>index.html</code> is replaced by the PHP router + pages folder. Auth moves from localStorage JWT check in JS to a PHP session check in <code>index.php</code> before any HTML is output. The sidebar active state is now set server-side based on current URL instead of JS class toggling.
+    </div>
+  </div>
+</div>

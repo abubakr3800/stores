@@ -1,0 +1,67 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;padding:8px 0;font-size:13px}
+.section{margin-bottom:16px}
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--color-text-secondary);padding:0 0 6px;margin-bottom:8px;border-bottom:1px solid var(--color-border-tertiary)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:8px;margin-bottom:4px;background:var(--color-background-secondary)}
+.badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.new{background:rgba(0,158,117,0.12);color:#1D9E75}
+.changed{background:rgba(186,117,23,0.12);color:#BA7517}
+.deleted{background:rgba(226,75,74,0.12);color:#E24B4A}
+.kept{background:rgba(136,135,128,0.12);color:#888780}
+.path{font-family:monospace;font-size:11px;color:var(--color-text-primary);font-weight:600}
+.desc{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.arrow{font-size:10px;color:var(--color-text-tertiary);margin:0 2px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+<div class="section">
+  <div class="sec-title">🗑 Deleted (replaced by new system)</div>
+  <div class="row"><span class="badge deleted">DELETE</span><div><div class="path">index.html</div><div class="desc">Single-page app shell — replaced by PHP router + pages folder</div></div></div>
+  <div class="row"><span class="badge deleted">DELETE</span><div><div class="path">login.html</div><div class="desc">Replaced by pages/login.php with PHP session handling</div></div></div>
+</div>
+
+<div class="section">
+  <div class="sec-title">✏ Modified (existing files updated)</div>
+  <div class="row"><span class="badge changed">MODIFY</span><div><div class="path">.htaccess</div><div class="desc">Add rewrite rules: /dashboard → index.php, protect /config and /api from direct browser access</div></div></div>
+  <div class="row"><span class="badge changed">MODIFY</span><div><div class="path">js/app.js</div><div class="desc">Remove auth guard (now done in PHP) · remove showPage() router · keep: toast, toggleTheme, statusPill, openModal, helpers</div></div></div>
+</div>
+
+<div class="section">
+  <div class="sec-title">✨ New files — routing core</div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">index.php</div><div class="desc">Main router: parse URI → auth check → load layout + page</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">config/app.php</div><div class="desc">Routes map, page titles, nav items, app constants</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">config/session.php</div><div class="desc">PHP session start, JWT validation, login/logout helpers, $currentUser</div></div></div>
+</div>
+
+<div class="section">
+  <div class="sec-title">✨ New files — shared layout</div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">layout/head.php</div><div class="desc">&lt;head&gt; tag: meta, fonts, Bootstrap CSS, style.css · title from $pageTitle</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">layout/sidebar.php</div><div class="desc">Full sidebar HTML · active class set server-side from $page variable</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">layout/topbar.php</div><div class="desc">Topbar HTML · user name + role from $currentUser PHP session</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">layout/footer.php</div><div class="desc">Closing tags · Bootstrap JS · Axios · Chart.js · app.js · per-page JS inject</div></div></div>
+</div>
+
+<div class="section">
+  <div class="sec-title">✨ New files — pages (11 total)</div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/login.php</div><div class="desc">Login form · POST handler · creates PHP session + stores JWT · redirects to /dashboard</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/dashboard.php</div><div class="desc">KPI cards, chart canvases, recent sales table, top products — HTML only, JS fetches data</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/inventory.php</div><div class="desc">Filter bar, product grid container, Add Product modal</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/pos.php</div><div class="desc">POS layout: product grid left + cart right, checkout footer</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/sales.php</div><div class="desc">Summary KPIs, date filters, invoices table</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/purchases.php</div><div class="desc">PO table, New PO modal</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/customers.php</div><div class="desc">Customers table, Add/Edit Customer modals</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/expenses.php</div><div class="desc">Summary KPIs, expenses table, Add/Edit Expense modals</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/reports.php</div><div class="desc">Chart canvases, period selector, export button</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/suppliers.php</div><div class="desc">Suppliers table, Add Supplier modal</div></div></div>
+  <div class="row"><span class="badge new">NEW</span><div><div class="path">pages/settings.php</div><div class="desc">Store info form, invoice/tax form</div></div></div>
+</div>
+
+<div class="section">
+  <div class="sec-title">✅ Kept exactly as-is (zero changes)</div>
+  <div class="row"><span class="badge kept">KEEP</span><div><div class="path">css/style.css · js/dashboard.js · js/products.js · js/sales.js</div></div></div>
+  <div class="row"><span class="badge kept">KEEP</span><div><div class="path">js/customers.js · js/expenses.js · js/purchases.js · js/suppliers.js · js/reports.js · js/settings.js</div></div></div>
+  <div class="row"><span class="badge kept">KEEP</span><div><div class="path">config/database.php · config/jwt.php</div></div></div>
+  <div class="row"><span class="badge kept">KEEP</span><div><div class="path">All api/ files (29 endpoints) · All api/exports/ files · composer.json · vendor/</div></div></div>
+</div>

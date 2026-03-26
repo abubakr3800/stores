@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoreOS — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root {
+  --bg:#070b12;--surf:#0d1320;--card:#111827;--elev:#161f30;
+  --bdr:rgba(255,255,255,0.06);--bdr2:rgba(255,255,255,0.11);
+  --acc:#00d4aa;--acc-d:rgba(0,212,170,0.12);--acc-g:rgba(0,212,170,0.22);
+  --bl:#3b82f6;--rd:#ef4444;--rd-d:rgba(239,68,68,0.12);
+  --t1:#f0f4ff;--t2:#8892a4;--t3:#4b5563;
+  --fn:'Outfit',sans-serif;--fm:'Space Mono',monospace;
+  --tr:0.2s cubic-bezier(0.4,0,0.2,1);--r:12px;--rs:8px;
+}
+[data-theme="light"] {
+  --bg:#f1f4f9;--surf:#ffffff;--card:#ffffff;--elev:#f0f2f8;
+  --bdr:rgba(0,0,0,0.07);--bdr2:rgba(0,0,0,0.13);
+  --t1:#0f172a;--t2:#64748b;--t3:#94a3b8;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{font-family:var(--fn);background:var(--bg);color:var(--t1);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;transition:background var(--tr),color var(--tr);}
+
+/* Animated background grid */
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,170,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,170,0.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.bg-glow{position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,170,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+.login-wrap{position:relative;z-index:1;width:100%;max-width:420px;padding:16px;}
+
+/* Logo / Brand */
+.brand{text-align:center;margin-bottom:32px;}
+.brand-logo{width:52px;height:52px;background:linear-gradient(135deg,var(--acc),var(--bl));border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;color:#fff;margin-bottom:14px;box-shadow:0 8px 24px var(--acc-g);}
+.brand-name{font-size:26px;font-weight:700;letter-spacing:-0.5px;}
+.brand-sub{font-size:13px;color:var(--t2);margin-top:4px;}
+
+/* Card */
+.login-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:32px;box-shadow:0 24px 48px rgba(0,0,0,0.3);}
+.login-card-title{font-size:18px;font-weight:700;margin-bottom:4px;}
+.login-card-sub{font-size:12.5px;color:var(--t2);margin-bottom:24px;}
+
+/* Form */
+.form-group{margin-bottom:16px;}
+.form-lbl{font-size:11.5px;font-weight:600;color:var(--t2);margin-bottom:6px;display:block;}
+.input-wrap{position:relative;}
+.input-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:15px;pointer-events:none;}
+.form-input{width:100%;background:var(--elev);border:1px solid var(--bdr2);color:var(--t1);border-radius:var(--rs);font-family:var(--fn);font-size:13.5px;padding:10px 12px 10px 38px;outline:none;transition:all var(--tr);}
+.form-input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-g);}
+.form-input::placeholder{color:var(--t3);}
+.form-input.error{border-color:var(--rd);box-shadow:0 0 0 3px var(--rd-d);}
+
+/* Password toggle */
+.input-wrap .toggle-pass{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:15px;cursor:pointer;padding:2px;transition:color var(--tr);}
+.input-wrap .toggle-pass:hover{color:var(--t2);}
+.form-input.has-toggle{padding-right:38px;}
+
+/* Remember + forgot */
+.form-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.remember{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t2);cursor:pointer;user-select:none;}
+.remember input[type="checkbox"]{accent-color:var(--acc);width:14px;height:14px;cursor:pointer;}
+.forgot{font-size:12px;color:var(--acc);text-decoration:none;transition:opacity var(--tr);}
+.forgot:hover{opacity:0.7;}
+
+/* Submit button */
+.btn-login{width:100%;background:var(--acc);color:#000;border:none;border-radius:var(--rs);padding:12px;font-family:var(--fn);font-size:14px;font-weight:700;cursor:pointer;transition:all var(--tr);display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-login:hover:not(:disabled){background:#00e6b8;box-shadow:0 5px 20px var(--acc-g);transform:translateY(-1px);}
+.btn-login:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+
+/* Spinner inside button */
+.spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,0.2);border-top-color:#000;border-radius:50%;animation:spin .6s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Error banner */
+.error-banner{background:var(--rd-d);border:1px solid rgba(239,68,68,0.3);border-radius:var(--rs);padding:10px 13px;font-size:12.5px;color:var(--rd);margin-bottom:16px;display:none;align-items:center;gap:8px;}
+.error-banner.show{display:flex;}
+
+/* Divider */
+.divider{display:flex;align-items:center;gap:10px;margin:20px 0;color:var(--t3);font-size:11px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bdr);}
+
+/* Demo credentials box */
+.demo-box{background:var(--elev);border:1px solid var(--bdr);border-radius:var(--rs);padding:12px 14px;}
+.demo-box-title{font-size:10.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.demo-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px;}
+.demo-row:last-child{margin-bottom:0;}
+.demo-lbl{color:var(--t2);}
+.demo-val{font-family:var(--fm);font-size:11px;color:var(--acc);cursor:pointer;padding:2px 6px;border-radius:4px;transition:background var(--tr);}
+.demo-val:hover{background:var(--acc-d);}
+
+/* Theme toggle */
+.theme-btn{position:fixed;top:16px;right:16px;width:36px;height:36px;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2);font-size:15px;transition:all var(--tr);z-index:10;}
+.theme-btn:hover{color:var(--t1);border-color:var(--bdr2);}
+
+/* Footer */
+.login-footer{text-align:center;margin-top:20px;font-size:11px;color:var(--t3);}
+
+/* Animations */
+.login-card{animation:cardIn 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+.brand{animation:fadeDown 0.35s ease both;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">
+  <i class="bi bi-moon-stars-fill" id="themeIco"></i>
+</button>
+
+<div class="login-wrap">
+
+  <div class="brand">
+    <div class="brand-logo"><i class="bi bi-lightning-charge-fill"></i></div>
+    <div class="brand-name">StoreOS</div>
+    <div class="brand-sub">Inventory Management System</div>
+  </div>
+
+  <div class="login-card">
+    <div class="login-card-title">Welcome back</div>
+    <div class="login-card-sub">Sign in to your account to continue</div>
+
+    <!-- Error banner -->
+    <div class="error-banner" id="errorBanner">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <span id="errorMsg">Invalid email or password</span>
+    </div>
+
+    <!-- Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+
+      <div class="form-group">
+        <label class="form-lbl" for="email">Email address</label>
+        <div class="input-wrap">
+          <i class="bi bi-envelope"></i>
+          <input class="form-input" type="email" id="email" placeholder="admin@store.com" autocomplete="email" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-lbl" for="password">Password</label>
+        <div class="input-wrap">
+          <i class="bi bi-lock"></i>
+          <input class="form-input has-toggle" type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <i class="bi bi-eye toggle-pass" id="togglePass" onclick="togglePassword()" title="Show/hide password"></i>
+        </div>
+      </div>
+
+      <div class="form-meta">
+        <label class="remember">
+          <input type="checkbox" id="rememberMe"> Remember me
+        </label>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-login" id="loginBtn">
+        <div class="spinner" id="spinner"></div>
+        <i class="bi bi-box-arrow-in-right" id="loginIco"></i>
+        <span id="loginTxt">Sign In</span>
+      </button>
+
+    </form>
+
+    <div class="divider">Demo credentials</div>
+
+    <div class="demo-box">
+      <div class="demo-box-title">Click to fill</div>
+      <div class="demo-row">
+        <span class="demo-lbl">Email</span>
+        <span class="demo-val" onclick="fillDemo('admin@store.com','admin123')">admin@store.com</span>
+      </div>
+      <div class="demo-row">
+        <span class="demo-lbl">Password</span>
+        <span class="demo-val" onclick="fillDemo('admin@store.com','admin123')">admin123</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-footer">
+    StoreOS v2.0 &nbsp;·&nbsp; &copy; 2024 All rights reserved
+  </div>
+
+</div>
+
+<script>
+// ── Theme ────────────────────────────────────────────────────
+let isDark = localStorage.getItem('theme') !== 'light';
+applyTheme();
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeIco').className = isDark ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+}
+function toggleTheme() {
+  isDark = !isDark;
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  applyTheme();
+}
+
+// ── Redirect if already logged in ───────────────────────────
+if (localStorage.getItem('token')) {
+  window.location.href = 'index.html';
+}
+
+// ── Password visibility toggle ───────────────────────────────
+function togglePassword() {
+  const inp = document.getElementById('password');
+  const ico = document.getElementById('togglePass');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    ico.className = 'bi bi-eye-slash toggle-pass';
+  } else {
+    inp.type = 'password';
+    ico.className = 'bi bi-eye toggle-pass';
+  }
+}
+
+// ── Fill demo credentials ────────────────────────────────────
+function fillDemo(email, pass) {
+  document.getElementById('email').value    = email;
+  document.getElementById('password').value = pass;
+  document.getElementById('email').focus();
+}
+
+// ── Show / hide error ────────────────────────────────────────
+function showError(msg) {
+  document.getElementById('errorMsg').textContent = msg;
+  document.getElementById('errorBanner').classList.add('show');
+}
+function hideError() {
+  document.getElementById('errorBanner').classList.remove('show');
+  document.getElementById('email').classList.remove('error');
+  document.getElementById('password').classList.remove('error');
+}
+
+// ── Set loading state ────────────────────────────────────────
+function setLoading(on) {
+  document.getElementById('loginBtn').disabled = on;
+  document.getElementById('spinner').style.display  = on ? 'block' : 'none';
+  document.getElementById('loginIco').style.display = on ? 'none'  : 'inline';
+  document.getElementById('loginTxt').textContent   = on ? 'Signing in...' : 'Sign In';
+}
+
+// ── Login handler ────────────────────────────────────────────
+async function handleLogin(e) {
+  e.preventDefault();
+  hideError();
+
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const remember = document.getElementById('rememberMe').checked;
+
+  // Client-side validation
+  if (!email) {
+    document.getElementById('email').classList.add('error');
+    showError('Please enter your email address');
+    return;
+  }
+  if (!password) {
+    document.getElementById('password').classList.add('error');
+    showError('Please enter your password');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const res = await fetch('api/auth/login.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showError(data.error || 'Login failed. Please try again.');
+      document.getElementById('email').classList.add('error');
+      document.getElementById('password').classList.add('error');
+      return;
+    }
+
+    // ── Store auth data ──────────────────────────────────────
+    const storage = remember ? localStorage : sessionStorage;
+    storage.setItem('token', data.token);
+    storage.setItem('user',  JSON.stringify(data.user));
+
+    // Always keep token in localStorage so app.js can find it
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user',  JSON.stringify(data.user));
+
+    // ── Redirect to dashboard ────────────────────────────────
+    window.location.href = 'index.html';
+
+  } catch (err) {
+    showError('Cannot connect to server. Check your connection.');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── Clear errors on input ────────────────────────────────────
+document.getElementById('email').addEventListener('input', hideError);
+document.getElementById('password').addEventListener('input', hideError);
+</script>
+</body>
+</html>

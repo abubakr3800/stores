@@ -1,0 +1,160 @@
+
+<div id="erd" style="padding:8px 0"></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"Anthropic Sans", sans-serif',
+  themeVariables: {
+    darkMode: dark,
+    fontSize: '13px',
+    fontFamily: '"Anthropic Sans", sans-serif',
+    lineColor: dark ? '#9c9a92' : '#73726c',
+    textColor: dark ? '#c2c0b6' : '#3d3d3a',
+  },
+});
+const diagram = `erDiagram
+  USERS {
+    int id PK
+    string name
+    string email
+    string password_hash
+    enum role
+    timestamp created_at
+  }
+  CATEGORIES {
+    int id PK
+    string name
+    string description
+    int parent_id FK
+  }
+  SUPPLIERS {
+    int id PK
+    string company_name
+    string contact_name
+    string phone
+    string email
+    string address
+  }
+  PRODUCTS {
+    int id PK
+    string sku
+    string name
+    int category_id FK
+    int supplier_id FK
+    decimal purchase_price
+    decimal selling_price
+    int stock_quantity
+    int low_stock_alert
+    string unit
+    string image_path
+    boolean is_active
+  }
+  CUSTOMERS {
+    int id PK
+    string name
+    string phone
+    string email
+    string address
+    decimal credit_balance
+  }
+  SALES {
+    int id PK
+    string invoice_number
+    int customer_id FK
+    int user_id FK
+    decimal subtotal
+    decimal discount
+    decimal tax
+    decimal total
+    enum payment_method
+    enum status
+    timestamp sale_date
+  }
+  SALE_ITEMS {
+    int id PK
+    int sale_id FK
+    int product_id FK
+    int quantity
+    decimal unit_price
+    decimal discount_pct
+    decimal total
+  }
+  PURCHASES {
+    int id PK
+    string po_number
+    int supplier_id FK
+    int user_id FK
+    decimal total_cost
+    enum status
+    timestamp purchase_date
+  }
+  PURCHASE_ITEMS {
+    int id PK
+    int purchase_id FK
+    int product_id FK
+    int quantity
+    decimal unit_cost
+    decimal total
+  }
+  STOCK_MOVEMENTS {
+    int id PK
+    int product_id FK
+    int user_id FK
+    enum type
+    int quantity
+    string reason
+    timestamp moved_at
+  }
+  EXPENSES {
+    int id PK
+    string title
+    decimal amount
+    string category
+    int user_id FK
+    timestamp expense_date
+  }
+
+  PRODUCTS }o--|| CATEGORIES : "belongs to"
+  PRODUCTS }o--|| SUPPLIERS : "supplied by"
+  SALES }o--|| CUSTOMERS : "sold to"
+  SALES }o--|| USERS : "handled by"
+  SALE_ITEMS }o--|| SALES : "part of"
+  SALE_ITEMS }o--|| PRODUCTS : "includes"
+  PURCHASES }o--|| SUPPLIERS : "ordered from"
+  PURCHASES }o--|| USERS : "created by"
+  PURCHASE_ITEMS }o--|| PURCHASES : "part of"
+  PURCHASE_ITEMS }o--|| PRODUCTS : "restocks"
+  STOCK_MOVEMENTS }o--|| PRODUCTS : "tracks"
+  STOCK_MOVEMENTS }o--|| USERS : "performed by"
+  EXPENSES }o--|| USERS : "recorded by"
+`;
+const { svg } = await mermaid.render('erd-svg', diagram);
+document.getElementById('erd').innerHTML = svg;
+
+document.querySelectorAll('#erd svg.erDiagram .node').forEach(node => {
+  const firstPath = node.querySelector('path[d]');
+  if (!firstPath) return;
+  const d = firstPath.getAttribute('d');
+  const nums = d.match(/-?[\d.]+/g)?.map(Number);
+  if (!nums || nums.length < 8) return;
+  const xs = [nums[0], nums[2], nums[4], nums[6]];
+  const ys = [nums[1], nums[3], nums[5], nums[7]];
+  const x = Math.min(...xs), y = Math.min(...ys);
+  const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.setAttribute('x', x); rect.setAttribute('y', y);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  rect.setAttribute('rx', '8');
+  for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+    if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+  }
+  firstPath.replaceWith(rect);
+});
+document.querySelectorAll('#erd svg.erDiagram .row-rect-odd path, #erd svg.erDiagram .row-rect-even path').forEach(p => {
+  p.setAttribute('stroke', 'none');
+});
+</script>

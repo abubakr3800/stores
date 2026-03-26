@@ -1,0 +1,70 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;padding:8px 0;font-size:13px}
+.section{margin-bottom:14px}
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--color-text-secondary);padding:0 0 6px;margin-bottom:8px;border-bottom:1px solid var(--color-border-tertiary)}
+.row{display:flex;align-items:flex-start;gap:8px;padding:6px 10px;border-radius:8px;margin-bottom:3px;background:var(--color-background-secondary)}
+.badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.done{background:rgba(0,158,117,0.12);color:#1D9E75}
+.warn{background:rgba(186,117,23,0.12);color:#BA7517}
+.todo{background:rgba(136,135,128,0.12);color:#888780}
+.next{background:rgba(55,138,221,0.12);color:#378ADD}
+.label{font-size:12px;color:var(--color-text-primary);font-weight:600;flex:1}
+.sub{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:580px){.grid2{grid-template-columns:1fr}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+<div class="section">
+  <div class="sec-title">✅ Fully Complete</div>
+  <div class="grid2">
+    <div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Database Schema</div><div class="sub">13 tables, 4 views, seed data</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Auth System</div><div class="sub">JWT + PHP sessions, login/logout</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Multi-page routing</div><div class="sub">index.php router, clean URLs /dashboard /pos etc</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Shared Layout</div><div class="sub">head, sidebar, topbar, footer — server-side active state</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Dashboard</div><div class="sub">KPIs, revenue chart, category donut, recent sales, top products</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Inventory</div><div class="sub">Product grid, filters, add/edit/delete, CSV export</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Point of Sale</div><div class="sub">Cart, qty controls, discount, tax, payment method, checkout</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Sales History</div><div class="sub">Table, date filters, KPI cards, PDF/print/Excel export</div></div></div>
+    </div>
+    <div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Customers</div><div class="sub">Table, add/edit, view history, activate/deactivate</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Expenses</div><div class="sub">Table, KPI summary, add/edit/delete</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Purchases</div><div class="sub">PO table, create PO, view details, PDF export, status update</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Suppliers</div><div class="sub">Table, add/edit, view products, activate/deactivate</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Reports</div><div class="sub">Revenue vs expenses, payment methods, profit chart, export</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Export Engine</div><div class="sub">PDF invoice (7 sizes), Excel sales, CSV inventory, HTML receipt</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">Test Seeder</div><div class="sub">Date-range seeder with clean button</div></div></div>
+      <div class="row"><span class="badge done">✓</span><div><div class="label">API — 30 endpoints</div><div class="sub">All CRUD + exports + reports fully working</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">⚠ Known Issues / Partial</div>
+  <div class="row"><span class="badge warn">!</span><div><div class="label">Settings page</div><div class="sub">Saves to localStorage only — no api/settings endpoint wired to DB yet</div></div></div>
+  <div class="row"><span class="badge warn">!</span><div><div class="label">Purchase order items</div><div class="sub">PO is created but adding line items to it (products + qty) is not implemented — PO view shows empty items</div></div></div>
+  <div class="row"><span class="badge warn">!</span><div><div class="label">Product image upload</div><div class="sub">Image path column exists in DB but upload UI not built — products show emoji placeholder</div></div></div>
+  <div class="row"><span class="badge warn">!</span><div><div class="label">Low stock email alerts</div><div class="sub">Badge shows in sidebar but no email notification system built</div></div></div>
+  <div class="row"><span class="badge warn">!</span><div><div class="label">sales_excel.php "PDF" button</div><div class="sub">Reports export button calls Excel file — no separate PDF report yet</div></div></div>
+</div>
+
+<div class="section">
+  <div class="sec-title">🔵 Next — Recommended order</div>
+  <div class="row"><span class="badge next">1</span><div><div class="label">Settings → DB</div><div class="sub">api/settings/index.php GET+POST — save store name, tax rate, currency, invoice prefix to settings table</div></div></div>
+  <div class="row"><span class="badge next">2</span><div><div class="label">Purchase order items UI</div><div class="sub">Modal to add products + qty to a PO, receive stock when status → received</div></div></div>
+  <div class="row"><span class="badge next">3</span><div><div class="label">Product image upload</div><div class="sub">api/products/upload.php — multipart form, save to /uploads, update product record</div></div></div>
+  <div class="row"><span class="badge next">4</span><div><div class="label">User management page</div><div class="sub">/users page — list users, add/edit, change password, set role (admin/cashier)</div></div></div>
+  <div class="row"><span class="badge next">5</span><div><div class="label">Stock adjustment page</div><div class="sub">Manual stock in/out with reason — currently only possible via edit product</div></div></div>
+  <div class="row"><span class="badge next">6</span><div><div class="label">Barcode scanner support</div><div class="sub">POS search already works — wire keydown listener to auto-add product on barcode scan</div></div></div>
+  <div class="row"><span class="badge next">7</span><div><div class="label">Customer credit/balance</div><div class="sub">credit_balance column exists — implement credit payments and balance tracking in POS</div></div></div>
+  <div class="row"><span class="badge next">8</span><div><div class="label">Low stock email alerts</div><div class="sub">PHPMailer + cron job or triggered on sale when stock drops below threshold</div></div></div>
+</div>
+
+<div class="section">
+  <div class="sec-title">📁 File count</div>
+  <div class="row"><span class="badge done">66</span><div><div class="label">Total files in project</div><div class="sub">30 API endpoints · 10 pages · 10 JS modules · 4 layout · 4 config · 5 export engines · utilities</div></div></div>
+</div>

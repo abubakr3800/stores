@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoreOS — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo"><i class="bi bi-lightning-charge-fill"></i></div>
+    <div><div class="sb-title">StoreOS</div><div class="sb-sub">v2.0 · inventory</div></div>
+  </div>
+
+  <div class="sb-nav">
+    <span class="sb-sec-lbl">Overview</span>
+    <a class="nav-item active" onclick="showPage('dashboard',this)"><i class="ni bi bi-grid-1x2"></i> Dashboard</a>
+
+    <span class="sb-sec-lbl">Store</span>
+    <a class="nav-item" onclick="showPage('pos',this)"><i class="ni bi bi-bag-plus"></i> Point of Sale <span class="nav-badge g">POS</span></a>
+    <a class="nav-item" onclick="showPage('inventory',this)"><i class="ni bi bi-box-seam"></i> Inventory</a>
+    <a class="nav-item" onclick="showPage('sales',this)"><i class="ni bi bi-receipt"></i> Sales</a>
+    <a class="nav-item" onclick="showPage('purchases',this)"><i class="ni bi bi-truck"></i> Purchases</a>
+    <a class="nav-item" onclick="showPage('customers',this)"><i class="ni bi bi-people"></i> Customers</a>
+
+    <span class="sb-sec-lbl">Finance</span>
+    <a class="nav-item" onclick="showPage('expenses',this)"><i class="ni bi bi-wallet2"></i> Expenses</a>
+    <a class="nav-item" onclick="showPage('reports',this)"><i class="ni bi bi-bar-chart-line"></i> Reports</a>
+
+    <span class="sb-sec-lbl">System</span>
+    <a class="nav-item" onclick="showPage('suppliers',this)"><i class="ni bi bi-building"></i> Suppliers</a>
+    <a class="nav-item" style="color:var(--rd)" onclick="showPage('inventory',this)"><i class="ni bi bi-exclamation-triangle"></i> Low Stock <span class="nav-badge" id="lowStockBadge" style="display:none">0</span></a>
+    <a class="nav-item" onclick="showPage('settings',this)"><i class="ni bi bi-gear"></i> Settings</a>
+    <a class="nav-item" style="color:var(--rd)" onclick="logout()"><i class="ni bi bi-box-arrow-right"></i> Logout</a>
+    <div style="height:6px"></div>
+  </div>
+
+  <div class="sb-footer">
+    <div class="user-card" onclick="showPage('settings',null)">
+      <div class="avatar" id="sidebarAvatar">A</div>
+      <div>
+        <div class="u-name" id="sidebarUserName">Administrator</div>
+        <div class="u-role" id="sidebarUserRole">Admin</div>
+      </div>
+      <i class="bi bi-chevron-right ms-auto" style="color:var(--t3);font-size:11px"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════ MAIN ═══════ -->
+<div class="main">
+  <header class="topbar">
+    <button class="tb-btn d-lg-none" onclick="toggleMobileSidebar()"><i class="bi bi-list"></i></button>
+    <div>
+      <p class="pg-title" id="pgTitle">Dashboard</p>
+      <p class="pg-sub" id="pgSub">Welcome back</p>
+    </div>
+    <div class="tb-right">
+      <div class="search-wrap"><i class="bi bi-search"></i><input type="text" placeholder="Search anything..." id="globalSearch"></div>
+      <div class="tb-btn" title="Notifications"><i class="bi bi-bell"></i><span class="notif-dot" id="notifDot" style="display:none"></span></div>
+      <div class="tb-btn" title="Export" onclick="toast('Use export buttons inside each page','info')"><i class="bi bi-download"></i></div>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill" id="themeIco"></i><span id="themeTxt">Dark</span></button>
+    </div>
+  </header>
+
+  <div class="content" id="contentArea">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpi-grid stagger">
+        <div class="kpi-card ca"><div class="kpi-glow"></div><div class="kpi-icon"><i class="bi bi-currency-dollar"></i></div><div class="kpi-val"><span id="kpiRevenue">—</span></div><div class="kpi-lbl">Monthly Revenue</div><div class="kpi-chg up" id="kpiRevenueChg"></div></div>
+        <div class="kpi-card cb"><div class="kpi-glow"></div><div class="kpi-icon"><i class="bi bi-bag-check"></i></div><div class="kpi-val"><span id="kpiOrders">—</span></div><div class="kpi-lbl">Total Orders</div><div class="kpi-chg up" id="kpiOrdersChg"></div></div>
+        <div class="kpi-card cam"><div class="kpi-glow"></div><div class="kpi-icon"><i class="bi bi-box-seam"></i></div><div class="kpi-val"><span id="kpiProducts">—</span></div><div class="kpi-lbl">Products in Stock</div><div class="kpi-chg down" id="kpiProductsChg"></div></div>
+        <div class="kpi-card cp"><div class="kpi-glow"></div><div class="kpi-icon"><i class="bi bi-people"></i></div><div class="kpi-val"><span id="kpiCustomers">—</span></div><div class="kpi-lbl">Active Customers</div><div class="kpi-chg up" id="kpiCustomersChg"></div></div>
+      </div>
+      <div class="chart-row-12">
+        <div class="c-card"><div class="c-card-h"><span class="c-card-t">Revenue Overview</span><div class="d-flex gap-2"><button class="btn-ghost btn-sm" onclick="switchRevChart('weekly')">Week</button><button class="btn-ghost btn-sm" onclick="switchRevChart('monthly')">Month</button><button class="btn-ghost btn-sm" onclick="switchRevChart('yearly')">Year</button></div></div><div class="c-card-b"><div class="chart-h"><canvas id="revenueChart"></canvas></div></div></div>
+        <div class="c-card"><div class="c-card-h"><span class="c-card-t">By Category</span></div><div class="c-card-b"><div class="chart-h" style="height:160px"><canvas id="categoryChart"></canvas></div><div id="catLegend" style="margin-top:12px"></div></div></div>
+      </div>
+      <div class="chart-row-21">
+        <div class="c-card"><div class="c-card-h"><span class="c-card-t">Recent Sales</span><button class="btn-ghost btn-sm" onclick="showPage('sales',null)">View all</button></div><div class="tbl-wrap"><table class="dtable"><thead><tr><th>Invoice</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="dashSalesBody"><tr class="loading-row"><td colspan="5"><div class="table-spinner"></div>Loading...</td></tr></tbody></table></div></div>
+        <div class="c-card"><div class="c-card-h"><span class="c-card-t">Top Products</span></div><div class="c-card-b" id="topProductsBody"><div class="empty-state"><i class="bi bi-box"></i><p>Loading...</p></div></div></div>
+      </div>
+    </div>
+
+    <!-- ══ INVENTORY ══ -->
+    <div class="page" id="page-inventory">
+      <div class="sec-header">
+        <div><h4>Inventory</h4><p>Manage products and stock levels</p></div>
+        <div class="d-flex gap-2">
+          <button class="btn-ghost" onclick="exportInventoryCSV()"><i class="bi bi-download"></i> Export CSV</button>
+          <button class="btn-accent" onclick="openModal('modalAddProduct')"><i class="bi bi-plus-lg"></i> Add Product</button>
+        </div>
+      </div>
+      <div class="c-card mb-3"><div class="c-card-b" style="padding:12px 16px"><div class="row g-2 align-items-center">
+        <div class="col-md-4"><div class="search-wrap" style="width:100%"><i class="bi bi-search"></i><input type="text" placeholder="Search products, SKU..." id="invSearch" oninput="renderInventory()"></div></div>
+        <div class="col-md-2"><select class="form-dark" id="invCat" onchange="renderInventory()"><option value="">All Categories</option></select></div>
+        <div class="col-md-2"><select class="form-dark" id="invStat" onchange="renderInventory()"><option value="">All Status</option><option value="in">In Stock</option><option value="low">Low Stock</option><option value="out">Out of Stock</option></select></div>
+        <div class="col-md-2"><select class="form-dark" id="invSort" onchange="renderInventory()"><option value="name">Name A-Z</option><option value="price_high">Price High</option><option value="stock_low">Stock Low</option></select></div>
+      </div></div></div>
+      <div class="prod-grid" id="productGrid"></div>
+    </div>
+
+    <!-- ══ POS ══ -->
+    <div class="page" id="page-pos">
+      <div class="pos-layout">
+        <div class="pos-left">
+          <div class="search-wrap" style="width:100%;height:38px"><i class="bi bi-search"></i><input type="text" placeholder="Search products or scan barcode..." id="posSearch" oninput="filterPosProducts()"></div>
+          <div class="prod-grid" id="posGrid"></div>
+        </div>
+        <div class="pos-right">
+          <div class="pos-cart-header">
+            <span><i class="bi bi-cart3 me-2" style="color:var(--acc)"></i>Current Order</span>
+            <div class="d-flex gap-2 align-items-center">
+              <select class="form-dark" id="posCustomer" style="width:130px;height:28px;padding:0 8px;font-size:11px"><option value="">Walk-in</option></select>
+              <button class="btn-ghost btn-sm" style="color:var(--rd);border-color:var(--rd-d)" onclick="clearCart()"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+          <div class="cart-items" id="cartItems"><div class="cart-empty"><i class="bi bi-bag"></i><div style="font-size:13px">Cart is empty</div><div style="font-size:11px;margin-top:3px">Click products to add them</div></div></div>
+          <div class="pos-footer">
+            <div class="tot-row"><span>Subtotal</span><span class="mono" id="posSubtotal">$0.00</span></div>
+            <div class="tot-row">
+              <span>Discount</span>
+              <div style="display:flex;align-items:center;gap:5px"><input type="number" class="form-dark" id="posDiscount" style="width:60px;height:24px;padding:0 6px;font-size:11px;text-align:right" value="0" min="0" oninput="updateTotals()"><span style="font-size:11px;color:var(--t3)">%</span></div>
+            </div>
+            <div class="tot-row"><span>Tax (14%)</span><span class="mono" id="posTax">$0.00</span></div>
+            <div class="tot-row grand"><span>Total</span><span class="grand-amt" id="posTotal">$0.00</span></div>
+            <div class="row g-2 mt-1">
+              <div class="col-4"><button class="btn-ghost w-100 justify-content-center" style="font-size:11px;padding:7px 4px" id="payBtn-cash" onclick="setPayMethod('cash')"><i class="bi bi-cash"></i> Cash</button></div>
+              <div class="col-4"><button class="btn-ghost w-100 justify-content-center" style="font-size:11px;padding:7px 4px" id="payBtn-card" onclick="setPayMethod('card')"><i class="bi bi-credit-card"></i> Card</button></div>
+              <div class="col-4"><button class="btn-ghost w-100 justify-content-center" style="font-size:11px;padding:7px 4px" id="payBtn-transfer" onclick="setPayMethod('transfer')"><i class="bi bi-phone"></i> Transfer</button></div>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn" onclick="checkout()"><i class="bi bi-bag-check-fill"></i> Complete Sale — <span id="posTotalBtn">$0.00</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SALES ══ -->
+    <div class="page" id="page-sales">
+      <div class="sec-header">
+        <div><h4>Sales History</h4><p>All invoices and transactions</p></div>
+        <div class="d-flex gap-2">
+          <button class="btn-ghost" onclick="exportSalesExcel()"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+          <button class="btn-ghost" onclick="exportSalesPDF()"><i class="bi bi-filetype-pdf"></i> PDF</button>
+          <button class="btn-accent" onclick="showPage('pos',null)"><i class="bi bi-plus-lg"></i> New Sale</button>
+        </div>
+      </div>
+      <div class="kpi-grid stagger mb-3" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi-card ca" style="padding:14px"><div class="kpi-glow"></div><div class="kpi-icon" style="width:30px;height:30px;font-size:14px;margin-bottom:8px"><i class="bi bi-calendar-day"></i></div><div class="kpi-val" style="font-size:18px" id="salesToday">—</div><div class="kpi-lbl">Today</div></div>
+        <div class="kpi-card cb" style="padding:14px"><div class="kpi-glow"></div><div class="kpi-icon" style="width:30px;height:30px;font-size:14px;margin-bottom:8px"><i class="bi bi-calendar-week"></i></div><div class="kpi-val" style="font-size:18px" id="salesWeek">—</div><div class="kpi-lbl">This Week</div></div>
+        <div class="kpi-card cam" style="padding:14px"><div class="kpi-glow"></div><div class="kpi-icon" style="width:30px;height:30px;font-size:14px;margin-bottom:8px"><i class="bi bi-calendar-month"></i></div><div class="kpi-val" style="font-size:18px" id="salesMonth">—</div><div class="kpi-lbl">This Month</div></div>
+        <div class="kpi-card cp" style="padding:14px"><div class="kpi-glow"></div><div class="kpi-icon" style="width:30px;height:30px;font-size:14px;margin-bottom:8px"><i class="bi bi-receipt"></i></div><div class="kpi-val" style="font-size:18px" id="salesCount">—</div><div class="kpi-lbl">Invoices</div></div>
+      </div>
+      <div class="c-card">
+        <div class="c-card-h">
+          <span class="c-card-t">All Invoices</span>
+          <div class="d-flex gap-2">
+            <input type="date" class="form-dark" style="width:auto" id="salesFrom">
+            <input type="date" class="form-dark" style="width:auto" id="salesTo">
+            <select class="form-dark" style="width:auto" id="salesStatus" onchange="loadSales()"><option value="">All Status</option><option value="completed">Completed</option><option value="refunded">Refunded</option><option value="void">Void</option></select>
+            <button class="btn-ghost btn-sm" onclick="loadSales()"><i class="bi bi-search"></i></button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table class="dtable"><thead><tr><th>Invoice #</th><th>Date</th><th>Customer</th><th>Items</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody id="salesTableBody"><tr class="loading-row"><td colspan="10"><div class="table-spinner"></div>Loading...</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ PURCHASES ══ -->
+    <div class="page" id="page-purchases">
+      <div class="sec-header"><div><h4>Purchases</h4><p>Purchase orders and stock receiving</p></div><button class="btn-accent" onclick="openModal('modalAddPurchase')"><i class="bi bi-plus-lg"></i> New Purchase Order</button></div>
+      <div class="c-card"><div class="tbl-wrap"><table class="dtable"><thead><tr><th>PO Number</th><th>Supplier</th><th>Items</th><th>Total Cost</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="purchasesBody"><tr class="loading-row"><td colspan="7"><div class="table-spinner"></div>Loading...</td></tr></tbody></table></div></div>
+    </div>
+
+    <!-- ══ CUSTOMERS ══ -->
+    <div class="page" id="page-customers">
+      <div class="sec-header"><div><h4>Customers</h4><p>Manage your customer base</p></div><button class="btn-accent" onclick="openModal('modalAddCustomer')"><i class="bi bi-person-plus"></i> Add Customer</button></div>
+      <div class="c-card"><div class="tbl-wrap"><table class="dtable"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Total Purchases</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="customersBody"><tr class="loading-row"><td colspan="7"><div class="table-spinner"></div>Loading...</td></tr></tbody></table></div></div>
+    </div>
+
+    <!-- ══ EXPENSES ══ -->
+    <div class="page" id="page-expenses">
+      <div class="sec-header"><div><h4>Expenses</h4><p>Track business costs</p></div><button class="btn-accent" onclick="openModal('modalAddExpense')"><i class="bi bi-plus-lg"></i> Add Expense</button></div>
+      <div class="kpi-grid stagger mb-3" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi-card cr" style="padding:14px"><div class="kpi-glow"></div><div class="kpi-icon" style="width:30px;height:30px;font-size:14px;margin-bottom:8px"><i class="bi bi-cash-stack"></i></div><div class="kpi-val" style="font-size:18px" id="expTotal">—</div><div class="kpi-lbl">This Month</div></div>
+        <div class="kpi-card cam" style="padding:14px"><div class="kpi-glow"></div><div class="kpi-icon" style="width:30px;height:30px;font-size:14px;margin-bottom:8px"><i class="bi bi-house"></i></div><div class="kpi-val" style="font-size:18px" id="expRent">—</div><div class="kpi-lbl">Rent &amp; Utilities</div></div>
+        <div class="kpi-card cb" style="padding:14px"><div class="kpi-glow"></div><div class="kpi-icon" style="width:30px;height:30px;font-size:14px;margin-bottom:8px"><i class="bi bi-person-badge"></i></div><div class="kpi-val" style="font-size:18px" id="expSalaries">—</div><div class="kpi-lbl">Salaries</div></div>
+        <div class="kpi-card cp" style="padding:14px"><div class="kpi-glow"></div><div class="kpi-icon" style="width:30px;height:30px;font-size:14px;margin-bottom:8px"><i class="bi bi-three-dots"></i></div><div class="kpi-val" style="font-size:18px" id="expOther">—</div><div class="kpi-lbl">Other</div></div>
+      </div>
+      <div class="c-card"><div class="tbl-wrap"><table class="dtable"><thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Payment</th><th>Date</th><th>Actions</th></tr></thead><tbody id="expensesBody"><tr class="loading-row"><td colspan="6"><div class="table-spinner"></div>Loading...</td></tr></tbody></table></div></div>
+    </div>
+
+    <!-- ══ REPORTS ══ -->
+    <div class="page" id="page-reports">
+      <div class="sec-header"><div><h4>Analytics &amp; Reports</h4><p>Insights across all time periods</p></div><div class="d-flex gap-2"><button class="btn-ghost" onclick="exportReportPDF()"><i class="bi bi-download"></i> Export</button><select class="form-dark" id="reportPeriod" style="width:150px" onchange="initReports()"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">This year</option></select></div></div>
+      <div class="chart-row-12 stagger">
+        <div class="c-card"><div class="c-card-h"><span class="c-card-t">Revenue vs Expenses</span></div><div class="c-card-b"><div class="chart-h"><canvas id="revExpChart"></canvas></div></div></div>
+        <div class="c-card"><div class="c-card-h"><span class="c-card-t">Payment Methods</span></div><div class="c-card-b" style="display:flex;flex-direction:column;align-items:center"><div class="chart-h" style="height:160px;width:160px"><canvas id="paymentChart"></canvas></div><div id="paymentLegend" style="width:100%;margin-top:10px"></div></div></div>
+      </div>
+      <div class="c-card stagger"><div class="c-card-h"><span class="c-card-t">Monthly Profit Summary</span></div><div class="c-card-b"><div class="chart-h"><canvas id="profitChart"></canvas></div></div></div>
+    </div>
+
+    <!-- ══ SUPPLIERS ══ -->
+    <div class="page" id="page-suppliers">
+      <div class="sec-header"><div><h4>Suppliers</h4><p>Manage vendor relationships</p></div><button class="btn-accent" onclick="openModal('modalAddSupplier')"><i class="bi bi-plus-lg"></i> Add Supplier</button></div>
+      <div class="c-card"><div class="tbl-wrap"><table class="dtable"><thead><tr><th>Company</th><th>Contact</th><th>Phone</th><th>Email</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead><tbody id="suppliersBody"><tr class="loading-row"><td colspan="7"><div class="table-spinner"></div>Loading...</td></tr></tbody></table></div></div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div class="page" id="page-settings">
+      <div class="sec-header"><div><h4>Settings</h4><p>System configuration</p></div></div>
+      <div class="row g-4">
+        <div class="col-md-6"><div class="c-card"><div class="c-card-h"><span class="c-card-t">Store Information</span></div><div class="c-card-b">
+          <div class="mb-3"><label class="form-lbl">Store Name</label><input class="form-dark" id="setStoreName" value="My Store"></div>
+          <div class="mb-3"><label class="form-lbl">Phone</label><input class="form-dark" id="setStorePhone" placeholder="+20 100 000 0000"></div>
+          <div class="mb-3"><label class="form-lbl">Email</label><input class="form-dark" id="setStoreEmail" placeholder="store@email.com"></div>
+          <div class="mb-3"><label class="form-lbl">Address</label><textarea class="form-dark" id="setStoreAddress" rows="2"></textarea></div>
+          <button class="btn-accent" onclick="saveSettings()"><i class="bi bi-check-lg"></i> Save Changes</button>
+        </div></div></div>
+        <div class="col-md-6"><div class="c-card"><div class="c-card-h"><span class="c-card-t">Invoice &amp; Tax</span></div><div class="c-card-b">
+          <div class="mb-3"><label class="form-lbl">Currency Symbol</label><input class="form-dark" id="setCurrency" value="$"></div>
+          <div class="mb-3"><label class="form-lbl">Default Tax Rate (%)</label><input class="form-dark" id="setTax" type="number" value="14"></div>
+          <div class="mb-3"><label class="form-lbl">Invoice Prefix</label><input class="form-dark" id="setInvPrefix" value="INV-"></div>
+          <div class="mb-3"><label class="form-lbl">Receipt Footer</label><input class="form-dark" id="setFooter" value="Thank you for your business!"></div>
+          <div class="mb-3"><label class="form-lbl">Theme</label><button class="btn-ghost w-100" onclick="toggleTheme()"><i class="bi bi-circle-half"></i> <span id="settingsThemeTxt">Switch to Light Mode</span></button></div>
+          <button class="btn-accent" onclick="saveSettings()"><i class="bi bi-check-lg"></i> Save Changes</button>
+        </div></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ═══════ MODALS ═══════ -->
+
+<!-- Add Product -->
+<div class="modal fade modal-dark" id="modalAddProduct" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-box-seam me-2" style="color:var(--acc)"></i>Add New Product</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-md-6"><label class="form-lbl">Product Name *</label><input class="form-dark" id="pName" placeholder="e.g. Wireless Mouse"></div>
+      <div class="col-md-3"><label class="form-lbl">SKU *</label><input class="form-dark" id="pSku" placeholder="PRD-001"></div>
+      <div class="col-md-3"><label class="form-lbl">Barcode</label><input class="form-dark" id="pBarcode" placeholder="Scan or enter"></div>
+      <div class="col-md-4"><label class="form-lbl">Category</label><select class="form-dark" id="pCategory"></select></div>
+      <div class="col-md-4"><label class="form-lbl">Supplier</label><select class="form-dark" id="pSupplier"><option value="">Select supplier...</option></select></div>
+      <div class="col-md-4"><label class="form-lbl">Unit</label><select class="form-dark" id="pUnit"><option>piece</option><option>kg</option><option>litre</option><option>box</option><option>pack</option></select></div>
+      <div class="col-md-3"><label class="form-lbl">Purchase Price *</label><input class="form-dark" id="pCost" type="number" placeholder="0.00" step="0.01"></div>
+      <div class="col-md-3"><label class="form-lbl">Selling Price *</label><input class="form-dark" id="pPrice" type="number" placeholder="0.00" step="0.01"></div>
+      <div class="col-md-3"><label class="form-lbl">Initial Stock</label><input class="form-dark" id="pStock" type="number" placeholder="0"></div>
+      <div class="col-md-3"><label class="form-lbl">Low Stock Alert</label><input class="form-dark" id="pLow" type="number" placeholder="5"></div>
+      <div class="col-12"><label class="form-lbl">Description</label><textarea class="form-dark" id="pDesc" rows="2" placeholder="Optional..."></textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn-accent" onclick="saveProduct()"><div class="btn-spinner" id="saveProdSpinner"></div><i class="bi bi-check-lg" id="saveProdIco"></i> <span id="saveProdTxt">Add Product</span></button></div>
+  </div></div>
+</div>
+
+<!-- Edit Product -->
+<div class="modal fade modal-dark" id="modalEditProduct" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-pencil me-2" style="color:var(--am)"></i>Edit Product</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <input type="hidden" id="epId">
+      <div class="col-md-6"><label class="form-lbl">Product Name *</label><input class="form-dark" id="epName"></div>
+      <div class="col-md-3"><label class="form-lbl">SKU *</label><input class="form-dark" id="epSku"></div>
+      <div class="col-md-3"><label class="form-lbl">Barcode</label><input class="form-dark" id="epBarcode"></div>
+      <div class="col-md-4"><label class="form-lbl">Category</label><select class="form-dark" id="epCategory"></select></div>
+      <div class="col-md-4"><label class="form-lbl">Supplier</label><select class="form-dark" id="epSupplier"></select></div>
+      <div class="col-md-4"><label class="form-lbl">Unit</label><select class="form-dark" id="epUnit"><option>piece</option><option>kg</option><option>litre</option><option>box</option><option>pack</option></select></div>
+      <div class="col-md-3"><label class="form-lbl">Purchase Price *</label><input class="form-dark" id="epCost" type="number" step="0.01"></div>
+      <div class="col-md-3"><label class="form-lbl">Selling Price *</label><input class="form-dark" id="epPrice" type="number" step="0.01"></div>
+      <div class="col-md-3"><label class="form-lbl">Stock Quantity</label><input class="form-dark" id="epStock" type="number"></div>
+      <div class="col-md-3"><label class="form-lbl">Low Stock Alert</label><input class="form-dark" id="epLow" type="number"></div>
+      <div class="col-12"><label class="form-lbl">Description</label><textarea class="form-dark" id="epDesc" rows="2"></textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn-accent" onclick="updateProduct()"><i class="bi bi-check-lg"></i> Save Changes</button></div>
+  </div></div>
+</div>
+
+<!-- Add Customer -->
+<div class="modal fade modal-dark" id="modalAddCustomer" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-person-plus me-2" style="color:var(--acc)"></i>Add Customer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-12"><label class="form-lbl">Full Name *</label><input class="form-dark" id="cName" placeholder="Customer name"></div>
+      <div class="col-md-6"><label class="form-lbl">Phone</label><input class="form-dark" id="cPhone" placeholder="+20 100..."></div>
+      <div class="col-md-6"><label class="form-lbl">Email</label><input class="form-dark" id="cEmail" placeholder="email@..."></div>
+      <div class="col-12"><label class="form-lbl">Address</label><textarea class="form-dark" id="cAddress" rows="2"></textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn-accent" onclick="saveCustomer()"><i class="bi bi-check-lg"></i> Add Customer</button></div>
+  </div></div>
+</div>
+
+<!-- Add Expense -->
+<div class="modal fade modal-dark" id="modalAddExpense" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-wallet2 me-2" style="color:var(--am)"></i>Add Expense</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-12"><label class="form-lbl">Title *</label><input class="form-dark" id="exTitle" placeholder="e.g. Monthly Rent"></div>
+      <div class="col-md-6"><label class="form-lbl">Amount *</label><input class="form-dark" id="exAmount" type="number" placeholder="0.00" step="0.01"></div>
+      <div class="col-md-6"><label class="form-lbl">Category</label><select class="form-dark" id="exCategory"><option>Rent</option><option>Utilities</option><option>Salaries</option><option>Transport</option><option>Other</option></select></div>
+      <div class="col-md-6"><label class="form-lbl">Payment Method</label><select class="form-dark" id="exPayment"><option value="cash">Cash</option><option value="card">Card</option><option value="transfer">Transfer</option></select></div>
+      <div class="col-md-6"><label class="form-lbl">Date</label><input class="form-dark" id="exDate" type="date"></div>
+      <div class="col-12"><label class="form-lbl">Notes</label><textarea class="form-dark" id="exNotes" rows="2"></textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn-accent" onclick="saveExpense()"><i class="bi bi-check-lg"></i> Save Expense</button></div>
+  </div></div>
+</div>
+
+<!-- Add Supplier -->
+<div class="modal fade modal-dark" id="modalAddSupplier" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-building me-2" style="color:var(--bl)"></i>Add Supplier</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-12"><label class="form-lbl">Company Name *</label><input class="form-dark" id="suCompany" placeholder="Company Ltd"></div>
+      <div class="col-md-6"><label class="form-lbl">Contact Name</label><input class="form-dark" id="suContact" placeholder="Contact person"></div>
+      <div class="col-md-6"><label class="form-lbl">Phone</label><input class="form-dark" id="suPhone" placeholder="+20 100..."></div>
+      <div class="col-md-6"><label class="form-lbl">Email</label><input class="form-dark" id="suEmail" placeholder="email@..."></div>
+      <div class="col-md-6"><label class="form-lbl">City</label><input class="form-dark" id="suCity" placeholder="Cairo"></div>
+      <div class="col-12"><label class="form-lbl">Address</label><textarea class="form-dark" id="suAddress" rows="2"></textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn-accent" onclick="saveSupplier()"><i class="bi bi-check-lg"></i> Add Supplier</button></div>
+  </div></div>
+</div>
+
+<!-- Add Purchase Order -->
+<div class="modal fade modal-dark" id="modalAddPurchase" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-truck me-2" style="color:var(--bl)"></i>New Purchase Order</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-md-6"><label class="form-lbl">Supplier *</label><select class="form-dark" id="poSupplier"><option value="">Select supplier...</option></select></div>
+      <div class="col-md-6"><label class="form-lbl">Expected Date</label><input class="form-dark" id="poExpected" type="date"></div>
+      <div class="col-12"><label class="form-lbl">Notes</label><textarea class="form-dark" id="poNotes" rows="2"></textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn-accent" onclick="savePurchase()"><i class="bi bi-check-lg"></i> Create PO</button></div>
+  </div></div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/products.js"></script>
+<script src="js/sales.js"></script>
+<script src="js/customers.js"></script>
+<script src="js/expenses.js"></script>
+<script src="js/purchases.js"></script>
+<script src="js/suppliers.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>

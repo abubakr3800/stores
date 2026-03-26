@@ -1,0 +1,58 @@
+/my-storage-system
+│
+├── /api
+│   ├── /auth
+│   │   └── login.php
+│   ├── /products
+│   │   ├── index.php
+│   │   ├── store.php
+│   │   ├── update.php
+│   │   └── delete.php
+│   ├── /sales
+│   │   ├── index.php
+│   │   └── store.php
+│   ├── /customers
+│   │   ├── index.php
+│   │   └── store.php
+│   ├── /purchases
+│   │   ├── index.php
+│   │   └── store.php
+│   ├── /expenses
+│   │   ├── index.php
+│   │   └── store.php
+│   ├── /suppliers
+│   │   ├── index.php
+│   │   └── store.php
+│   ├── /reports
+│   │   ├── daily.php
+│   │   ├── monthly.php
+│   │   └── stock.php
+│   └── /exports
+│       ├── invoice_pdf.php
+│       ├── sales_excel.php
+│       └── inventory_csv.php
+│
+├── /config
+│   ├── database.php
+│   └── jwt.php
+│
+├── /css
+│   └── style.css               ← all styles from the prototype
+│
+├── /js
+│   ├── app.js                  ← router, auth check, axios setup, theme, toast
+│   ├── dashboard.js            ← charts, counters
+│   ├── products.js             ← inventory + POS cart
+│   ├── sales.js                ← sales table + checkout
+│   ├── customers.js            ← customers CRUD
+│   ├── expenses.js             ← expenses CRUD
+│   ├── purchases.js            ← purchase orders
+│   ├── reports.js              ← report charts from API
+│   └── suppliers.js            ← suppliers CRUD
+│
+├── /exports                    ← generated PDF/Excel/CSV output files
+├── /uploads                    ← product images
+│
+├── index.html                  ← main app (HTML skeleton only)
+├── login.html                  ← login page
+└── .env                        ← DB_HOST, DB_NAME, DB_USER, DB_PASS, JWT_SECRET

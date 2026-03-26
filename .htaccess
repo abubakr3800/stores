@@ -1,0 +1,45 @@
+# ============================================================
+#  .htaccess — StoreOS
+# ============================================================
+
+Options -Indexes
+AddDefaultCharset UTF-8
+
+<FilesMatch "\.(env|sql|log|sh|lock)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ── Let OPTIONS through (CORS preflight) ─────────────────
+    RewriteCond %{REQUEST_METHOD} OPTIONS
+    RewriteRule .* - [L]
+
+    # ── Block /config direct access ──────────────────────────
+    RewriteRule ^config(/|$) - [F,L]
+
+    # ── Real files and directories pass through unchanged ─────
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # ── API and export paths explicitly pass through ──────────
+    # (safety net in case real-file check fails in subdirectory)
+    RewriteRule ^api/ - [L]
+    RewriteRule ^uploads/ - [L]
+    RewriteRule ^vendor/ - [L]
+    RewriteRule ^css/ - [L]
+    RewriteRule ^js/ - [L]
+
+    # ── Single-segment page slugs → index.php ─────────────────
+    RewriteRule ^([a-zA-Z0-9_-]*)/?$ index.php?page=$1 [QSA,L]
+</IfModule>
+
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value session.cookie_httponly 1
+    php_value session.use_strict_mode 1
+</IfModule>
